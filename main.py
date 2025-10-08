@@ -41,7 +41,13 @@ def get_years():
     
     try:
         years = [int(y.strip()) for y in years_input.split(',')]
-        return [y for y in years if 1999 <= y <= current_year]
+        valid_years = [y for y in years if 1999 <= y <= current_year]
+        
+        if not valid_years:
+            print(f"No valid years provided. Using {current_year}.")
+            return [current_year]
+        
+        return valid_years
     except ValueError:
         print("Invalid input. Using current year.")
         return [current_year]
@@ -59,12 +65,17 @@ def display_dataframe(df: pd.DataFrame, title: str):
         return
     
     print("\nFirst 10 rows:")
-    if len(df.columns) > 10:
-        display_cols = df.columns[:10].tolist()
-        print(f"Showing first 10 columns out of {len(df.columns)}")
-        print(tabulate(df[display_cols].head(10), headers='keys', tablefmt='grid'))
-    else:
-        print(tabulate(df.head(10), headers='keys', tablefmt='grid'))
+    try:
+        if len(df.columns) > 10:
+            display_cols = df.columns[:10].tolist()
+            print(f"Showing first 10 columns out of {len(df.columns)}")
+            print(tabulate(df[display_cols].head(10), headers='keys', tablefmt='grid'))
+        else:
+            print(tabulate(df.head(10), headers='keys', tablefmt='grid'))
+    except Exception as e:
+        print(f"Error displaying data: {e}")
+        print("Sample data (first 5 rows):")
+        print(df.head())
     
     print(f"\nAll columns: {', '.join(df.columns.tolist())}")
 
@@ -207,9 +218,13 @@ def main():
             elif df is not None:
                 print("No data returned for this query.")
         
+        except KeyError as e:
+            print(f"\nData structure error: {e}")
+            print("The data returned may have a different format than expected.")
+            print("Try exporting the raw data to examine its structure.")
         except Exception as e:
-            print(f"\nError: {e}")
-            print("Please try again with different options.")
+            print(f"\nError occurred: {e}")
+            print("Please try again with different options or years.")
         
         input("\nPress Enter to continue...")
 
