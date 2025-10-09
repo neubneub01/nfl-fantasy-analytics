@@ -1,0 +1,53 @@
+Step 1: Gather All Relevant Player Props
+For any given player, you need to collect the full spectrum of their betting props for the week. The prop line itself (e.g., the "55.5" in "Over/Under 55.5 Receiving Yards") is the market's median expectation for that player's performance.
+
+For a player like Christian McCaffrey, you would gather:
+
+Rushing Yards Line: 82.5
+
+Receiving Yards Line: 38.5
+
+Receptions Line: 4.5
+
+Anytime Touchdown Scorer Odds: -210 (Yes) / +170 (No)
+
+Step 2: Translate Prop Lines into Raw Stat Projections
+This is the most direct step. We simply use the prop line as our initial projection for each stat.
+
+Projected Rushing Yards = 82.5
+
+Projected Receiving Yards = 38.5
+
+Projected Receptions = 4.5
+
+Step 3: Convert Touchdown Odds into an "Expected TD" Value
+This is the key step that requires a bit of math. "Anytime TD" odds are a probability, not a count. We need to convert that probability into an expected number of touchdowns.
+
+Calculate True Probability: First, take the odds for both sides of the "Anytime TD" prop (Yes and No) and remove the vig to find the true probability, as we discussed before.
+
+Odds: Yes -210 / No +170
+
+Implied Probabilities: 67.7% (Yes) + 37.0% (No) = 104.7% (4.7% vig)
+
+True Probability to score a TD: 67.7 / 104.7 = 64.7%
+
+Estimate Expected TDs: The 64.7% is the chance a player scores at least one TD. For a simplified but highly effective projection, we can use this probability as the player's "Expected Touchdown" (xTD) value. More advanced models would also factor in the odds for scoring 2+ TDs, but this is an excellent starting point.
+
+Projected Touchdowns = 0.647
+
+Step 4: Synthesize into a "Vegas-Implied Fantasy Projection"
+Now, you combine these Vegas-derived stat projections using your league's scoring rules (e.g., Full PPR).
+
+Example: Christian McCaffrey's Vegas-Implied PPR Projection
+
+Rushing Yards Points: 82.5 yards * 0.1 pts/yard = 8.25 FPTS
+
+Receiving Yards Points: 38.5 yards * 0.1 pts/yard = 3.85 FPTS
+
+Receptions Points: 4.5 receptions * 1.0 pts/rec = 4.50 FPTS
+
+Touchdown Points: 0.647 xTD * 6 pts/TD = 3.88 FPTS
+
+Total Vegas-Implied Projection = 8.25 + 3.85 + 4.50 + 3.88 = 20.48 Fantasy Points
+
+You now have a weekly fantasy projection for Christian McCaffrey that is anchored to the sharpest prediction market in the world.
