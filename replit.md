@@ -8,6 +8,8 @@ A comprehensive fantasy football analytics platform combining advanced NFL stati
   - Integrated The Odds API for live player props & betting lines (Week 6 games)
   - Built Vegas-implied fantasy projection calculator with vig removal & xTD calculations
   - Created value analyzer comparing Vegas lines vs **LIVE 2025 Next Gen Stats (Weeks 1-5)**
+  - Added 2024 historical reference for trend comparison (see year-over-year improvements)
+  - Three analysis modes: 2025 live, 2024 historical, or side-by-side comparison
   - Added props/projections menu to main CLI (option 16) with PPR/Half-PPR/Standard support
   - Optimized performance with data caching (analyzes 20+ players in <2 seconds)
   - Implemented robust error handling and column validation

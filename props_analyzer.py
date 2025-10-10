@@ -15,23 +15,31 @@ class PropsAnalyzer:
         self.projector = FantasyProjector(scoring_format)
         self._ngs_rushing_cache = None
         self._ngs_receiving_cache = None
+        self._ngs_rushing_2024_cache = None
+        self._ngs_receiving_2024_cache = None
     
-    def _load_ngs_data(self):
+    def _load_ngs_data(self, year: int = 2025):
         """Load and cache NGS data once to avoid repeated API calls."""
-        if self._ngs_rushing_cache is None:
-            self._ngs_rushing_cache = self.nfl_collector.get_next_gen_stats('rushing', [2025])
-        if self._ngs_receiving_cache is None:
-            self._ngs_receiving_cache = self.nfl_collector.get_next_gen_stats('receiving', [2025])
+        if year == 2025:
+            if self._ngs_rushing_cache is None:
+                self._ngs_rushing_cache = self.nfl_collector.get_next_gen_stats('rushing', [2025])
+            if self._ngs_receiving_cache is None:
+                self._ngs_receiving_cache = self.nfl_collector.get_next_gen_stats('receiving', [2025])
+        elif year == 2024:
+            if self._ngs_rushing_2024_cache is None:
+                self._ngs_rushing_2024_cache = self.nfl_collector.get_next_gen_stats('rushing', [2024])
+            if self._ngs_receiving_2024_cache is None:
+                self._ngs_receiving_2024_cache = self.nfl_collector.get_next_gen_stats('receiving', [2024])
     
-    def get_player_recent_stats(self, player_name: str, weeks: int = 5) -> Dict:
-        """Get a player's recent performance stats from 2025 Next Gen Stats (Weeks 1-5)."""
+    def get_player_recent_stats(self, player_name: str, weeks: int = 5, year: int = 2025) -> Dict:
+        """Get a player's recent performance stats from Next Gen Stats."""
         stats_summary = {}
-        stats_summary['data_source'] = '2025 Live (Weeks 1-5)'
+        stats_summary['data_source'] = f'{year} (Weeks 1-{weeks})'
         
-        self._load_ngs_data()
+        self._load_ngs_data(year)
         
         try:
-            ngs_rushing = self._ngs_rushing_cache
+            ngs_rushing = self._ngs_rushing_cache if year == 2025 else self._ngs_rushing_2024_cache
             
             if not ngs_rushing.empty and 'player_display_name' in ngs_rushing.columns:
                 player_rushing = ngs_rushing[
@@ -53,7 +61,7 @@ class PropsAnalyzer:
             pass
         
         try:
-            ngs_receiving = self._ngs_receiving_cache
+            ngs_receiving = self._ngs_receiving_cache if year == 2025 else self._ngs_receiving_2024_cache
             
             if not ngs_receiving.empty and 'player_display_name' in ngs_receiving.columns:
                 player_receiving = ngs_receiving[
@@ -157,7 +165,7 @@ class PropsAnalyzer:
         
         return projections_df
     
-    def find_best_values(self, min_projection: float = 10.0) -> pd.DataFrame:
+    def find_best_values(self, min_projection: float = 10.0, year: int = 2025) -> pd.DataFrame:
         """
         Find players with best value based on props vs recent performance.
         """
@@ -179,7 +187,7 @@ class PropsAnalyzer:
             if not player_name:
                 continue
             
-            recent_stats = self.get_player_recent_stats(player_name)
+            recent_stats = self.get_player_recent_stats(player_name, year=year)
             
             result = {
                 'player_name': player_name,

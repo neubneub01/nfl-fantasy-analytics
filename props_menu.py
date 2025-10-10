@@ -3,14 +3,14 @@ from props_analyzer import PropsAnalyzer
 from tabulate import tabulate
 import pandas as pd
 
-def display_projections(df: pd.DataFrame):
+def display_projections(df: pd.DataFrame, year: str = "2025"):
     """Display fantasy projections with value scores."""
     if df.empty:
         print("No projections available.")
         return
     
     print(f"\n{'='*100}")
-    print("VEGAS PROJECTIONS vs RECENT PERFORMANCE - VALUE ANALYSIS")
+    print(f"VEGAS PROJECTIONS vs {year} PERFORMANCE - VALUE ANALYSIS")
     print(f"{'='*100}")
     print(f"Total players analyzed: {len(df)}\n")
     
@@ -47,11 +47,15 @@ def display_projections(df: pd.DataFrame):
     
     print(tabulate(display_data, headers='keys', tablefmt='grid'))
     
-    print("\n📊 Value Score = % Difference (Player's 2025 Avg vs Vegas Line)")
+    print(f"\n📊 Value Score = % Difference (Player's {year} Avg vs Vegas Line)")
     print("   🔥 +10% or more = Strong value (player trending above line)")
     print("   ✅ Positive = Player exceeds Vegas expectation")
     print("   ⚠️ -10% or less = Caution (player underperforms line)")
-    print("\n💡 Live Data: 2025 Next Gen Stats (Weeks 1-5) vs Week 6 Vegas Lines")
+    
+    if year == "2025":
+        print("\n💡 Live Data: 2025 Next Gen Stats (Weeks 1-5) vs Week 6 Vegas Lines")
+    else:
+        print(f"\n💡 Historical Reference: {year} Next Gen Stats for comparison")
 
 def main():
     print("\n" + "="*80)
@@ -71,14 +75,43 @@ def main():
     analyzer = PropsAnalyzer(scoring_format=scoring)
     
     print(f"\n🎯 Using {scoring.upper()} scoring")
+    
+    print("\nWhich analysis would you like?")
+    print("1. Live 2025 Analysis (Current season, Weeks 1-5)")
+    print("2. Historical 2024 Reference (Last season)")
+    print("3. Both (side-by-side comparison)")
+    
+    analysis_choice = input("\nSelect option (1-3, default=1): ").strip() or "1"
+    
     print("\nFetching live player props and projections...")
     print("(This uses your The Odds API free tier)\n")
     
     try:
-        projections = analyzer.find_best_values(min_projection=5.0)
+        if analysis_choice == "1":
+            projections = analyzer.find_best_values(min_projection=5.0, year=2025)
+            if not projections.empty:
+                display_projections(projections, year="2025")
+        elif analysis_choice == "2":
+            projections = analyzer.find_best_values(min_projection=5.0, year=2024)
+            if not projections.empty:
+                display_projections(projections, year="2024")
+        elif analysis_choice == "3":
+            print("\n2025 LIVE ANALYSIS:")
+            projections_2025 = analyzer.find_best_values(min_projection=5.0, year=2025)
+            if not projections_2025.empty:
+                display_projections(projections_2025, year="2025")
+            
+            print("\n\n2024 HISTORICAL REFERENCE:")
+            projections_2024 = analyzer.find_best_values(min_projection=5.0, year=2024)
+            if not projections_2024.empty:
+                display_projections(projections_2024, year="2024")
+            projections = projections_2025
+        else:
+            projections = analyzer.find_best_values(min_projection=5.0, year=2025)
+            if not projections.empty:
+                display_projections(projections, year="2025")
         
         if not projections.empty:
-            display_projections(projections)
             
             export = input("\nExport to CSV? (y/n): ").strip().lower()
             if export == 'y':
