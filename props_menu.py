@@ -4,44 +4,55 @@ from tabulate import tabulate
 import pandas as pd
 
 def display_projections(df: pd.DataFrame):
-    """Display fantasy projections in a nice format."""
+    """Display fantasy projections with value scores."""
     if df.empty:
         print("No projections available.")
         return
     
-    print(f"\n{'='*80}")
-    print("VEGAS-IMPLIED FANTASY PROJECTIONS (PPR)")
-    print(f"{'='*80}")
-    print(f"Total players: {len(df)}\n")
+    print(f"\n{'='*100}")
+    print("VEGAS PROJECTIONS vs RECENT PERFORMANCE - VALUE ANALYSIS")
+    print(f"{'='*100}")
+    print(f"Total players analyzed: {len(df)}\n")
     
     display_data = []
     
     for _, row in df.iterrows():
         player = row.get('player_name', 'Unknown')
-        total = row.get('total_points', 0)
+        total = row.get('vegas_total', 0)
+        value = row.get('overall_value', 0)
         
-        rush_pts = row.get('rushing_yards_pts', 0)
-        rec_pts = row.get('receiving_yards_pts', 0)
-        recp_pts = row.get('receptions_pts', 0)
-        td_pts = row.get('touchdown_pts', 0)
-        pass_pts = row.get('passing_yards_pts', 0)
-        pass_td_pts = row.get('passing_tds_pts', 0)
+        rush_pts = row.get('rush_pts', 0)
+        rec_pts = row.get('rec_pts', 0)
+        recp_pts = row.get('recp_pts', 0)
+        td_pts = row.get('td_pts', 0)
+        
+        rush_val = row.get('rush_value')
+        rec_val = row.get('rec_value')
+        recp_val = row.get('recp_value')
+        
+        value_str = f"{value:+.0f}%" if value != 0 else "-"
+        
+        indicator = "🔥" if value > 10 else "✅" if value > 0 else "⚠️" if value < -10 else ""
         
         display_data.append({
-            'Player': player,
-            'Total': f"{total:.1f}",
+            '': indicator,
+            'Player': player[:22],
+            'Vegas': f"{total:.1f}",
+            'Value': value_str,
             'Rush': f"{rush_pts:.1f}" if rush_pts > 0 else '-',
+            'RVal': f"{rush_val:+.0f}%" if rush_val else '-',
             'Rec': f"{rec_pts:.1f}" if rec_pts > 0 else '-',
-            'Recp': f"{recp_pts:.1f}" if recp_pts > 0 else '-',
-            'TD': f"{td_pts:.1f}" if td_pts > 0 else '-',
-            'Pass': f"{pass_pts:.1f}" if pass_pts > 0 else '-',
-            'PassTD': f"{pass_td_pts:.1f}" if pass_td_pts > 0 else '-'
+            'RVal.1': f"{rec_val:+.0f}%" if rec_val else '-'
         })
     
     print(tabulate(display_data, headers='keys', tablefmt='grid'))
     
-    print("\n💡 These projections are derived from Vegas betting lines")
-    print("   Higher projected players = Vegas expects strong performance")
+    print("\n📊 Value Score = % Difference (Player's Recent Avg vs Vegas Line)")
+    print("   🔥 +10% or more = Strong value (player trending above line)")
+    print("   ✅ Positive = Player typically exceeds Vegas expectation")
+    print("   ⚠️ -10% or less = Caution (player underperforms line)")
+    print("\n💡 Baseline: Last 4 weeks of 2024 season")
+    print("   (Note: 2025 weekly player stats not yet available from nfl-data-py)")
 
 def main():
     print("\n" + "="*80)

@@ -1,13 +1,14 @@
-# NFL Fantasy Football Advanced Stats Collector
+# NFL Fantasy Football Advanced Stats & Props Analyzer
 
 ## Overview
-A comprehensive data collection application for NFL fantasy football that pulls advanced statistics from multiple sources using the nfl-data-py library. Built for fantasy football enthusiasts, analysts, and developers who need access to professional-grade NFL statistics.
+A comprehensive fantasy football analytics platform combining advanced NFL statistics with real-time betting market data. Pulls data from nfl-data-py (free, official NFL stats) and The Odds API (live betting lines) to identify value plays where player performance exceeds Vegas expectations.
 
 ## Recent Changes
-- **October 8, 2025**: Initial implementation with nfl-data-py integration
-  - Created data collector module with 15+ data source options
-  - Built interactive CLI for stat fetching and export
-  - Added demo script showcasing key features
+- **October 8, 2025**: Major expansion - Added props analysis system
+  - Integrated The Odds API for live player props & betting lines
+  - Built Vegas-implied fantasy projection calculator with vig removal & xTD calculations
+  - Created value analyzer comparing Vegas lines vs 2025 Next Gen Stats (Weeks 1-5)
+  - Added props/projections menu to main CLI (option 16)
   - Implemented robust error handling and column validation
   - Added CSV/JSON export capabilities
 
