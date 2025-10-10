@@ -25,6 +25,7 @@ def display_menu():
     print("13. Team Rosters")
     print("14. NFL Draft Picks")
     print("15. Pro Football Reference Stats")
+    print("\n🎲 16. Player Props & Fantasy Projections (Vegas Lines)")
     print("\n0. Exit")
     print("="*60)
 
@@ -196,6 +197,13 @@ def main():
                     title = f"PFR Seasonal {s_type.title()} Stats ({', '.join(map(str, years))})"
                 else:
                     print("Invalid stat type.")
+            
+            elif choice == '16':
+                print("\n🎲 Launching Player Props Analyzer...")
+                print("This will fetch live Vegas odds and calculate fantasy projections.\n")
+                import subprocess
+                subprocess.run(['python', 'props_menu.py'])
+                continue
             
             else:
                 print("Invalid option. Please try again.")
