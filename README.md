@@ -74,6 +74,145 @@ python props_menu.py
 - ✅ **Positive**: Player exceeds Vegas expectation
 - ⚠️ **-10% or less**: Caution (player underperforms line)
 
+## 📐 Scoring Mathematics & Methodology
+
+### Fantasy Point Calculations
+
+**Standard Scoring Weights:**
+```
+Rushing Yards:     0.1 points per yard
+Receiving Yards:   0.1 points per yard
+Receptions:        1.0 point (PPR) / 0.5 (Half-PPR) / 0.0 (Standard)
+Touchdowns:        6.0 points each
+Passing Yards:     0.04 points per yard
+Passing TDs:       4.0 points each
+```
+
+**Example Calculation (PPR):**
+```python
+Player Props:
+- Rushing Yards O/U: 82.5
+- Receiving Yards O/U: 38.5
+- Receptions O/U: 4.5
+- Anytime TD: -210 (Yes) / +170 (No)
+
+Vegas Projection:
+= (82.5 × 0.1) + (38.5 × 0.1) + (4.5 × 1.0) + (TD_probability × 6.0)
+= 8.25 + 3.85 + 4.5 + (0.677 × 6.0)
+= 8.25 + 3.85 + 4.5 + 4.06
+= 20.66 fantasy points
+```
+
+### Touchdown Probability Calculation
+
+**Converting American Odds to Probability:**
+
+```python
+# For negative odds (favorites)
+if odds < 0:
+    prob = abs(odds) / (abs(odds) + 100)
+    # Example: -210 → 210 / (210 + 100) = 0.677 (67.7%)
+
+# For positive odds (underdogs)  
+if odds > 0:
+    prob = 100 / (odds + 100)
+    # Example: +170 → 100 / (170 + 100) = 0.370 (37.0%)
+```
+
+**Removing Bookmaker Vig (Juice):**
+
+Bookmakers set odds so probabilities add up to >100% to guarantee profit. We remove this:
+
+```python
+prob_yes = american_to_probability(-210)  # 0.677
+prob_no = american_to_probability(+170)   # 0.370
+total = prob_yes + prob_no                # 1.047 (4.7% vig)
+
+true_probability = prob_yes / total       # 0.677 / 1.047 = 0.646
+# Expected TDs = 0.646
+```
+
+**Why This Matters:**
+- Raw odds overstate likelihood due to bookmaker edge
+- Vig removal gives more accurate player projections
+- Typically reduces TD probability by 3-5%
+
+### Value Score Calculation
+
+**Formula:**
+```python
+Value Score (%) = ((Player Average - Vegas Line) / Vegas Line) × 100
+```
+
+**Example:**
+```python
+Vegas Line: 82.5 rushing yards
+Player's 2025 Average (Weeks 1-5): 95.2 yards
+
+Value Score = ((95.2 - 82.5) / 82.5) × 100
+            = (12.7 / 82.5) × 100
+            = +15.4%  🔥 STRONG VALUE
+```
+
+**Interpretation:**
+- **+15.4%** means player is averaging 15.4% more than Vegas expects
+- Suggests Vegas line may be too conservative
+- Potential opportunity for DFS or props betting
+
+### Overall Value Score
+
+For players with multiple prop markets, we average the individual value scores:
+
+```python
+rush_value = +15.4%
+rec_value = +8.2%
+recp_value = +12.1%
+
+overall_value = (15.4 + 8.2 + 12.1) / 3 = +11.9%  🔥
+```
+
+### Data Source Methodology
+
+**2025 Stats Calculation:**
+- Uses **Next Gen Stats** from official NFL tracking data
+- Averages player performance over **last 5 weeks** (or fewer if injury/bye)
+- Excludes games where player had <5 snaps (injury/inactive)
+
+**Why Last 5 Weeks?**
+- Recent performance more predictive than full season
+- Captures current form, usage trends, matchup evolution
+- Balances sample size vs recency
+
+**Statistical Considerations:**
+- Small sample size warning: Early season (Weeks 1-5) has higher variance
+- Injury history: Tool doesn't account for health changes
+- Usage trends: RB committees, target share shifts affect projections
+- Matchup context: Tool doesn't factor in opponent strength
+
+### Limitations & Disclaimers
+
+**What This Tool Does NOT Consider:**
+- ❌ Opponent defense strength (DVOA, EPA allowed, etc.)
+- ❌ Weather conditions (wind, rain, snow)
+- ❌ Home/away splits
+- ❌ Injury reports or practice participation
+- ❌ Game script (blowout risk, implied team total)
+- ❌ Recent usage trends (snap count changes, target share shifts)
+- ❌ Coaching changes or offensive scheme adjustments
+
+**Best Practices:**
+- ✅ Use as a starting point, not final decision
+- ✅ Cross-reference with injury reports
+- ✅ Check weather for outdoor games
+- ✅ Consider game total & spread (high scoring games = more volume)
+- ✅ Monitor beat reporter notes on usage/role changes
+- ✅ Track historical accuracy to calibrate trust level
+
+**Data Freshness:**
+- NFL stats: Updated within 24-48 hours post-game
+- Vegas lines: Live, refreshed on each script run
+- Props availability: Only for upcoming games (typically Thu-Mon)
+
 ### Example Output
 ```
 Player              Vegas    Value    Rush     Rec      TD
