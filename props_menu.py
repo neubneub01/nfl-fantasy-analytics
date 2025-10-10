@@ -47,12 +47,11 @@ def display_projections(df: pd.DataFrame):
     
     print(tabulate(display_data, headers='keys', tablefmt='grid'))
     
-    print("\n📊 Value Score = % Difference (Player's Recent Avg vs Vegas Line)")
+    print("\n📊 Value Score = % Difference (Player's 2025 Avg vs Vegas Line)")
     print("   🔥 +10% or more = Strong value (player trending above line)")
-    print("   ✅ Positive = Player typically exceeds Vegas expectation")
+    print("   ✅ Positive = Player exceeds Vegas expectation")
     print("   ⚠️ -10% or less = Caution (player underperforms line)")
-    print("\n💡 Baseline: Last 4 weeks of 2024 season")
-    print("   (Note: 2025 weekly player stats not yet available from nfl-data-py)")
+    print("\n💡 Live Data: 2025 Next Gen Stats (Weeks 1-5) vs Week 6 Vegas Lines")
 
 def main():
     print("\n" + "="*80)

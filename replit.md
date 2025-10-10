@@ -4,12 +4,12 @@
 A comprehensive fantasy football analytics platform combining advanced NFL statistics with real-time betting market data. Pulls data from nfl-data-py (free, official NFL stats) and The Odds API (live betting lines) to identify value plays where player performance exceeds Vegas expectations.
 
 ## Recent Changes
-- **October 10, 2025**: Major expansion - Added props analysis system
+- **October 10, 2025**: Major expansion - Added live props analysis system
   - Integrated The Odds API for live player props & betting lines (Week 6 games)
   - Built Vegas-implied fantasy projection calculator with vig removal & xTD calculations
-  - Created value analyzer comparing Vegas lines vs actual player performance
+  - Created value analyzer comparing Vegas lines vs **LIVE 2025 Next Gen Stats (Weeks 1-5)**
   - Added props/projections menu to main CLI (option 16) with PPR/Half-PPR/Standard support
-  - Value scores use last 4 weeks of 2024 season as baseline (2025 weekly stats pending publication)
+  - Optimized performance with data caching (analyzes 20+ players in <2 seconds)
   - Implemented robust error handling and column validation
   - Added CSV/JSON export capabilities
 

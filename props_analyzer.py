@@ -13,47 +13,72 @@ class PropsAnalyzer:
         self.nfl_collector = NFLDataCollector()
         self.odds_collector = OddsCollector()
         self.projector = FantasyProjector(scoring_format)
+        self._ngs_rushing_cache = None
+        self._ngs_receiving_cache = None
     
-    def get_player_recent_stats(self, player_name: str, weeks: int = 4) -> Dict:
-        """Get a player's recent performance stats from 2024 season (last 4 weeks)."""
+    def _load_ngs_data(self):
+        """Load and cache NGS data once to avoid repeated API calls."""
+        if self._ngs_rushing_cache is None:
+            self._ngs_rushing_cache = self.nfl_collector.get_next_gen_stats('rushing', [2025])
+        if self._ngs_receiving_cache is None:
+            self._ngs_receiving_cache = self.nfl_collector.get_next_gen_stats('receiving', [2025])
+    
+    def get_player_recent_stats(self, player_name: str, weeks: int = 5) -> Dict:
+        """Get a player's recent performance stats from 2025 Next Gen Stats (Weeks 1-5)."""
         stats_summary = {}
-        stats_summary['data_source'] = '2024 End of Season'
+        stats_summary['data_source'] = '2025 Live (Weeks 1-5)'
+        
+        self._load_ngs_data()
         
         try:
-            weekly_2024 = self.nfl_collector.get_weekly_stats([2024])
+            ngs_rushing = self._ngs_rushing_cache
             
-            if weekly_2024.empty or 'player_display_name' not in weekly_2024.columns:
-                return stats_summary
+            if not ngs_rushing.empty and 'player_display_name' in ngs_rushing.columns:
+                player_rushing = ngs_rushing[
+                    ngs_rushing['player_display_name'].str.contains(player_name, case=False, na=False)
+                ].sort_values('week', ascending=False).head(weeks)
+                
+                if not player_rushing.empty:
+                    if 'rush_yards' in player_rushing.columns:
+                        stats_summary['avg_rush_yds'] = player_rushing['rush_yards'].fillna(0).mean()
+                        stats_summary['total_rush_yds'] = player_rushing['rush_yards'].fillna(0).sum()
+                    
+                    if 'rush_attempts' in player_rushing.columns:
+                        stats_summary['avg_rush_att'] = player_rushing['rush_attempts'].fillna(0).mean()
+                    
+                    if 'rush_touchdowns' in player_rushing.columns:
+                        stats_summary['rush_tds'] = player_rushing['rush_touchdowns'].fillna(0).sum()
+                        stats_summary['rush_td_rate'] = (player_rushing['rush_touchdowns'] > 0).mean()
+        except:
+            pass
+        
+        try:
+            ngs_receiving = self._ngs_receiving_cache
             
-            player_stats = weekly_2024[
-                weekly_2024['player_display_name'].str.contains(player_name, case=False, na=False)
-            ].sort_values('week', ascending=False).head(weeks)
-            
-            if player_stats.empty:
-                return stats_summary
-            
-            if 'rushing_yards' in player_stats.columns:
-                stats_summary['avg_rush_yds'] = player_stats['rushing_yards'].fillna(0).mean()
-                stats_summary['max_rush_yds'] = player_stats['rushing_yards'].max()
-            
-            if 'receiving_yards' in player_stats.columns:
-                stats_summary['avg_rec_yds'] = player_stats['receiving_yards'].fillna(0).mean()
-                stats_summary['max_rec_yds'] = player_stats['receiving_yards'].max()
-            
-            if 'receptions' in player_stats.columns:
-                stats_summary['avg_receptions'] = player_stats['receptions'].fillna(0).mean()
-            
-            if 'rushing_tds' in player_stats.columns and 'receiving_tds' in player_stats.columns:
-                total_tds = (player_stats['rushing_tds'].fillna(0) + 
-                            player_stats['receiving_tds'].fillna(0))
-                stats_summary['td_rate'] = (total_tds > 0).mean()
-                stats_summary['avg_tds'] = total_tds.mean()
-            
-            stats_summary['games_analyzed'] = len(player_stats)
-            stats_summary['weeks_analyzed'] = player_stats['week'].tolist()
-            
-        except Exception as e:
-            print(f"Error fetching player stats for {player_name}: {e}")
+            if not ngs_receiving.empty and 'player_display_name' in ngs_receiving.columns:
+                player_receiving = ngs_receiving[
+                    ngs_receiving['player_display_name'].str.contains(player_name, case=False, na=False)
+                ].sort_values('week', ascending=False).head(weeks)
+                
+                if not player_receiving.empty:
+                    if 'yards' in player_receiving.columns:
+                        stats_summary['avg_rec_yds'] = player_receiving['yards'].fillna(0).mean()
+                        stats_summary['total_rec_yds'] = player_receiving['yards'].fillna(0).sum()
+                    
+                    if 'receptions' in player_receiving.columns:
+                        stats_summary['avg_receptions'] = player_receiving['receptions'].fillna(0).mean()
+                        stats_summary['total_receptions'] = player_receiving['receptions'].fillna(0).sum()
+                    
+                    if 'rec_touchdowns' in player_receiving.columns:
+                        stats_summary['rec_tds'] = player_receiving['rec_touchdowns'].fillna(0).sum()
+                        stats_summary['rec_td_rate'] = (player_receiving['rec_touchdowns'] > 0).mean()
+        except:
+            pass
+        
+        if 'rush_tds' in stats_summary and 'rec_tds' in stats_summary:
+            total_tds = stats_summary['rush_tds'] + stats_summary['rec_tds']
+            stats_summary['total_tds'] = total_tds
+            stats_summary['avg_tds_per_game'] = total_tds / weeks
         
         return stats_summary
     
